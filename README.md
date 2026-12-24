@@ -1,18 +1,16 @@
 # studio-kit
 
-**Run a project with Claude Code the way a small studio would.** You talk to one producer chat. It keeps the roadmap,
-brings you the decisions, and starts a session for each piece of work, each with its own role. What was decided and
-what is done live in files and git, so you can close any chat and carry on in the next one.
+Two Claude Code plugins for running a project like a small studio. You talk to one chat, the producer. It keeps the
+roadmap, brings you the decisions and starts a session for each piece of work: a developer, a QA, and for games also a
+designer, an artist and others.
 
-![How a change travels: you talk to the producer; a change goes through design, try, build, check and record, with a decision of yours at every step; a failed check goes back to build; decisions and state are kept in files that every chat reads first.](docs/pipeline.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pipeline-dark.svg">
+  <img src="docs/pipeline.svg" width="1000" alt="An idea passes five stops: design, try, build, check and merge. Try is used only when unsure. Build splits into one branch per role. What fails at check goes back to build. You decide something at every stop.">
+</picture>
 
-## Why work this way
-
-- **You decide, once.** Decisions are written down. What is only proposed or still open is never treated as decided.
-- **Nobody signs off their own work.** A fresh QA session checks every package and has to show evidence.
-- **Sessions don't get in each other's way.** Each works on its own branch, on its own files.
-- **The code stays tidy.** Clean code and folder rules come with every project; developer and QA both work by them.
-- **Nothing leaves without you.** Merging, pushing and releasing wait for your word.
+Chats can be closed at any point. The roadmap, the decisions and the rules are files in your project, and every new chat
+reads them first. Nothing is merged, pushed or released until you say so.
 
 ## What is in it
 

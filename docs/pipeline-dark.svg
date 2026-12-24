@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 1000 520" role="img" aria-labelledby="t d">
+  <!-- pipeline-dark.svg is the same drawing. Only the three colours in the first style line differ. -->
+  <title id="t">The line a change travels</title>
+  <desc id="d">An idea passes five stops: design, try, build, check and merge. Try is a siding, used only when unsure. At build the line splits into one branch per role. What fails at check goes back to build. You decide something at every stop.</desc>
+  <style>
+    svg { --ink: #e8ebee; --soft: #929ba6; --you: #ff6b4a; }
+    text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 15px; fill: var(--ink); }
+    .stop { font-size: 25px; font-weight: 700; letter-spacing: -.4px; }
+    .end, .role, .head text { fill: var(--soft); }
+    .role { font-size: 13px; }
+    .you { fill: var(--you); font-weight: 700; }
+    .status { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+    .track { fill: none; stroke: var(--ink); stroke-width: 9; }
+    .branch { fill: none; stroke: var(--ink); stroke-width: 4; }
+    .back { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 5; }
+    .rule { stroke: var(--soft); stroke-width: 1; opacity: .45; }
+    .dot { fill: var(--you); }
+  </style>
+
+  <!-- the line -->
+  <path class="track" d="M4 130H484M690 130H996"/>
+  <path class="track" d="M4 114V146M996 114V146"/>
+  <path class="branch" d="M222 130C250 130 248 86 276 86H356C384 86 382 130 410 130"/>
+  <path class="branch" d="M484 130H690"/>
+  <path class="branch" d="M484 130C512 130 508 164 536 164H638C666 164 662 130 690 130"/>
+  <path class="branch" d="M484 130C518 130 502 198 536 198H638C672 198 656 130 690 130"/>
+  <path class="back" d="M690 148V232H484V154"/>
+  <path d="M477 158 484 145 491 158z" fill="var(--ink)"/>
+
+  <g class="dot">
+    <circle cx="124" cy="130" r="13"/>
+    <circle cx="304" cy="86" r="13"/>
+    <circle cx="484" cy="130" r="13"/>
+    <circle cx="690" cy="130" r="13"/>
+    <circle cx="862" cy="130" r="13"/>
+  </g>
+
+  <text class="end" x="0" y="100">idea</text>
+  <text class="end" x="1000" y="100" text-anchor="end">main</text>
+  <text class="stop" x="111" y="102">Design</text>
+  <text class="stop" x="291" y="58">Try</text>
+  <text class="stop" x="471" y="102">Build</text>
+  <text class="stop" x="677" y="102">Check</text>
+  <text class="stop" x="849" y="102">Merge</text>
+  <g text-anchor="middle">
+    <text class="role" x="587" y="121">developer</text>
+    <text class="role" x="587" y="156">vfx</text>
+    <text class="role" x="587" y="190">sound</text>
+    <text class="role" x="587" y="251">failed: same session, again</text>
+  </g>
+
+  <!-- the timetable -->
+  <path class="rule" d="M0 290H1000M0 350H1000M0 430H1000M0 480H1000M0 530H1000"/>
+  <g class="head">
+    <text x="0" y="316">Who</text>
+    <text x="0" y="376">Does what</text>
+    <text x="0" y="511">Roadmap</text>
+  </g>
+  <text class="you" x="0" y="461">You</text>
+
+  <text x="111" y="316">producer or<tspan x="111" dy="20">game designer</tspan></text>
+  <text x="291" y="316">developer</text>
+  <text x="471" y="316">one session per role,<tspan x="471" dy="20">each on its own branch</tspan></text>
+  <text x="677" y="316">QA, never the<tspan x="677" dy="20">one who made it</tspan></text>
+  <text x="849" y="316">producer</text>
+
+  <text x="111" y="376">holds it against<tspan x="111" dy="20">the pillars and</tspan><tspan x="111" dy="20">past decisions</tspan></text>
+  <text x="291" y="376">the smallest version,<tspan x="291" dy="20">only when unsure</tspan></text>
+  <text x="471" y="376">builds it, tests it,<tspan x="471" dy="20">tidies the code</tspan></text>
+  <text x="677" y="376">pass or fail,<tspan x="677" dy="20">with evidence</tspan></text>
+  <text x="849" y="376">brings it into main,<tspan x="849" dy="20">writes it down</tspan></text>
+
+  <g class="you">
+    <text class="you" x="111" y="461">go, change or drop</text>
+    <text class="you" x="291" y="461">does it feel right?</text>
+    <text class="you" x="471" y="461">approve the plan</text>
+    <text class="you" x="677" y="461">try it for real</text>
+    <text class="you" x="849" y="461">say when</text>
+  </g>
+
+  <text class="status" x="111" y="511">designed</text>
+  <text class="status" x="471" y="511">in progress</text>
+  <text class="status" x="677" y="511">review</text>
+  <text class="status" x="849" y="511">done</text>
+</svg>

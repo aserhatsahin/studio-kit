@@ -1,140 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 800" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#24303f">
-  <title id="t">How a change travels through the studio</title>
-  <desc id="d">You talk to one producer chat. A change goes through design, try, build, check and record. You decide at every step. A failed check goes back to build. What was decided and done is kept in files and git, which every chat reads first.</desc>
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#53647a"/></marker>
-    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b8402a"/></marker>
-  </defs>
-  <rect width="1240" height="800" rx="20" fill="#f6f3ec"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 1000 520" role="img" aria-labelledby="t d">
+  <!-- pipeline-dark.svg is the same drawing. Only the three colours in the first style line differ. -->
+  <title id="t">The line a change travels</title>
+  <desc id="d">An idea passes five stops: design, try, build, check and merge. Try is a siding, used only when unsure. At build the line splits into one branch per role. What fails at check goes back to build. You decide something at every stop.</desc>
+  <style>
+    svg { --ink: #16191d; --soft: #69717b; --you: #d4351c; }
+    text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 15px; fill: var(--ink); }
+    .stop { font-size: 25px; font-weight: 700; letter-spacing: -.4px; }
+    .end, .role, .head text { fill: var(--soft); }
+    .role { font-size: 13px; }
+    .you { fill: var(--you); font-weight: 700; }
+    .status { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+    .track { fill: none; stroke: var(--ink); stroke-width: 9; }
+    .branch { fill: none; stroke: var(--ink); stroke-width: 4; }
+    .back { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 5; }
+    .rule { stroke: var(--soft); stroke-width: 1; opacity: .45; }
+    .dot { fill: var(--you); }
+  </style>
 
-  <text x="40" y="58" font-size="28" font-weight="700">How a change travels through the studio</text>
-  <g font-size="15">
-    <rect x="1006" y="38" width="22" height="22" rx="6" fill="#ffd166"/>
-    <text x="1038" y="55">= your part</text>
-  </g>
+  <!-- the line -->
+  <path class="track" d="M4 130H484M690 130H996"/>
+  <path class="track" d="M4 114V146M996 114V146"/>
+  <path class="branch" d="M222 130C250 130 248 86 276 86H356C384 86 382 130 410 130"/>
+  <path class="branch" d="M484 130H690"/>
+  <path class="branch" d="M484 130C512 130 508 164 536 164H638C666 164 662 130 690 130"/>
+  <path class="branch" d="M484 130C518 130 502 198 536 198H638C672 198 656 130 690 130"/>
+  <path class="back" d="M690 148V232H484V154"/>
+  <path d="M477 158 484 145 491 158z" fill="var(--ink)"/>
 
-  <!-- you and the producer -->
-  <rect x="40" y="96" width="200" height="104" rx="16" fill="#ffd166"/>
-  <text x="140" y="142" font-size="24" font-weight="700" text-anchor="middle">You</text>
-  <text x="140" y="170" font-size="15" text-anchor="middle">one chat to talk to</text>
-  <rect x="400" y="96" width="800" height="104" rx="16" fill="#24303f"/>
-  <text x="428" y="136" font-size="24" font-weight="700" fill="#fff">Producer</text>
-  <text x="560" y="135" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#ffd166">/studio:producer</text>
-  <text x="428" y="168" font-size="16" fill="#e3e8ef">Keeps the roadmap, splits the work, starts the sessions, shows what waits on you</text>
-  <g stroke="#53647a" stroke-width="2.5" fill="none" marker-end="url(#a)">
-    <path d="M246 132H394"/>
-    <path d="M394 166H246"/>
-  </g>
-  <g font-size="14" text-anchor="middle" fill="#53647a">
-    <text x="320" y="122">idea, request</text>
-    <text x="320" y="188">one question back</text>
-  </g>
-
-  <!-- producer to steps -->
-  <g stroke="#53647a" stroke-width="2.5" fill="none">
-    <path d="M420 200V232H140V274" marker-end="url(#a)"/>
-    <path d="M620 200V274" marker-end="url(#a)"/>
-    <path d="M860 274V206" marker-end="url(#a)"/>
-  </g>
-  <g font-size="14" fill="#53647a">
-    <text x="152" y="254">new idea</text>
-    <text x="632" y="243">a brief per session</text>
-    <text x="872" y="243">report</text>
+  <g class="dot">
+    <circle cx="124" cy="130" r="13"/>
+    <circle cx="304" cy="86" r="13"/>
+    <circle cx="484" cy="130" r="13"/>
+    <circle cx="690" cy="130" r="13"/>
+    <circle cx="862" cy="130" r="13"/>
   </g>
 
-  <!-- steps -->
-  <g fill="#fff" stroke="#cfc8b8" stroke-width="1.5">
-    <rect x="40" y="280" width="200" height="236" rx="16"/>
-    <rect x="280" y="280" width="200" height="236" rx="16"/>
-    <rect x="520" y="280" width="200" height="236" rx="16"/>
-    <rect x="760" y="280" width="200" height="236" rx="16"/>
-    <rect x="1000" y="280" width="200" height="236" rx="16"/>
-  </g>
-  <g stroke="#53647a" stroke-width="2.5" marker-end="url(#a)">
-    <path d="M242 398H276"/><path d="M482 398H516"/><path d="M722 398H756"/><path d="M962 398H996"/>
-  </g>
-  <g font-size="21" font-weight="700">
-    <text x="58" y="316">1  Design</text>
-    <text x="298" y="316">2  Try</text>
-    <text x="538" y="316">3  Build</text>
-    <text x="778" y="316">4  Check</text>
-    <text x="1018" y="316">5  Record</text>
-  </g>
-  <g font-size="14" font-weight="600" fill="#1d6f72">
-    <text x="58" y="342">design review</text>
-    <text x="58" y="361">or game designer</text>
-    <text x="298" y="342">only if it is uncertain</text>
-    <text x="538" y="342">developer, vfx, artist,</text>
-    <text x="538" y="361">sound, level designer</text>
-    <text x="778" y="342">QA</text>
-    <text x="1018" y="342">producer</text>
-  </g>
-  <g font-size="15">
-    <text x="58" y="396">Does it fit the pillars</text>
-    <text x="58" y="417">and past decisions?</text>
-    <text x="298" y="396">The smallest version</text>
-    <text x="298" y="417">that can prove the</text>
-    <text x="298" y="438">idea wrong</text>
-    <text x="538" y="396">One session per part,</text>
-    <text x="538" y="417">each on its own</text>
-    <text x="538" y="438">branch</text>
-    <text x="778" y="396">Pass or fail with</text>
-    <text x="778" y="417">evidence, never by</text>
-    <text x="778" y="438">whoever made it</text>
-    <text x="1018" y="396">Brings the branch in,</text>
-    <text x="1018" y="417">writes down what</text>
-    <text x="1018" y="438">was decided</text>
-  </g>
-  <g fill="#ffd166">
-    <rect x="52" y="464" width="176" height="38" rx="10"/>
-    <rect x="292" y="464" width="176" height="38" rx="10"/>
-    <rect x="532" y="464" width="176" height="38" rx="10"/>
-    <rect x="772" y="464" width="176" height="38" rx="10"/>
-    <rect x="1012" y="464" width="176" height="38" rx="10"/>
-  </g>
-  <g font-size="14" font-weight="600" text-anchor="middle">
-    <text x="140" y="488">go, change or drop</text>
-    <text x="380" y="488">does it feel right?</text>
-    <text x="620" y="488">approve the plan</text>
-    <text x="860" y="488">try it for real</text>
-    <text x="1100" y="488">say when to merge</text>
+  <text class="end" x="0" y="100">idea</text>
+  <text class="end" x="1000" y="100" text-anchor="end">main</text>
+  <text class="stop" x="111" y="102">Design</text>
+  <text class="stop" x="291" y="58">Try</text>
+  <text class="stop" x="471" y="102">Build</text>
+  <text class="stop" x="677" y="102">Check</text>
+  <text class="stop" x="849" y="102">Merge</text>
+  <g text-anchor="middle">
+    <text class="role" x="587" y="121">developer</text>
+    <text class="role" x="587" y="156">vfx</text>
+    <text class="role" x="587" y="190">sound</text>
+    <text class="role" x="587" y="251">failed: same session, again</text>
   </g>
 
-  <!-- fail loop -->
-  <path d="M860 518V552H620V522" fill="none" stroke="#b8402a" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#r)"/>
-  <text x="740" y="574" font-size="14" font-weight="600" fill="#b8402a" text-anchor="middle">fails: back to the same session</text>
+  <!-- the timetable -->
+  <path class="rule" d="M0 290H1000M0 350H1000M0 430H1000M0 480H1000M0 530H1000"/>
+  <g class="head">
+    <text x="0" y="316">Who</text>
+    <text x="0" y="376">Does what</text>
+    <text x="0" y="511">Roadmap</text>
+  </g>
+  <text class="you" x="0" y="461">You</text>
 
-  <!-- state -->
-  <g stroke="#53647a" stroke-width="2.5" fill="none" marker-end="url(#a)">
-    <path d="M1100 518V604"/>
-    <path d="M140 608V522"/>
+  <text x="111" y="316">producer or<tspan x="111" dy="20">game designer</tspan></text>
+  <text x="291" y="316">developer</text>
+  <text x="471" y="316">one session per role,<tspan x="471" dy="20">each on its own branch</tspan></text>
+  <text x="677" y="316">QA, never the<tspan x="677" dy="20">one who made it</tspan></text>
+  <text x="849" y="316">producer</text>
+
+  <text x="111" y="376">holds it against<tspan x="111" dy="20">the pillars and</tspan><tspan x="111" dy="20">past decisions</tspan></text>
+  <text x="291" y="376">the smallest version,<tspan x="291" dy="20">only when unsure</tspan></text>
+  <text x="471" y="376">builds it, tests it,<tspan x="471" dy="20">tidies the code</tspan></text>
+  <text x="677" y="376">pass or fail,<tspan x="677" dy="20">with evidence</tspan></text>
+  <text x="849" y="376">brings it into main,<tspan x="849" dy="20">writes it down</tspan></text>
+
+  <g class="you">
+    <text class="you" x="111" y="461">go, change or drop</text>
+    <text class="you" x="291" y="461">does it feel right?</text>
+    <text class="you" x="471" y="461">approve the plan</text>
+    <text class="you" x="677" y="461">try it for real</text>
+    <text class="you" x="849" y="461">say when</text>
   </g>
-  <g font-size="14" fill="#53647a">
-    <text x="152" y="570">every chat reads this first</text>
-    <text x="1088" y="570" text-anchor="end">written down</text>
-  </g>
-  <rect x="40" y="610" width="1160" height="150" rx="16" fill="#dcebe8"/>
-  <text x="64" y="646" font-size="20" font-weight="700">The memory is in files, not in chats</text>
-  <text x="1176" y="645" font-size="15" text-anchor="end">Close any chat. The next one carries on from here.</text>
-  <g fill="#fff">
-    <rect x="64" y="666" width="208" height="72" rx="10"/>
-    <rect x="290" y="666" width="208" height="72" rx="10"/>
-    <rect x="516" y="666" width="208" height="72" rx="10"/>
-    <rect x="742" y="666" width="208" height="72" rx="10"/>
-    <rect x="968" y="666" width="208" height="72" rx="10"/>
-  </g>
-  <g font-size="14" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#1d6f72">
-    <text x="78" y="694">CLAUDE.md</text>
-    <text x="304" y="694">docs/roadmap.md</text>
-    <text x="530" y="694">docs/decisions.md</text>
-    <text x="756" y="694">.claude/rules/</text>
-    <text x="982" y="694">git</text>
-  </g>
-  <g font-size="14">
-    <text x="78" y="719">pillars, how we work</text>
-    <text x="304" y="719">the one list of work</text>
-    <text x="530" y="719">decided, proposed, open</text>
-    <text x="756" y="719">clean code, folders</text>
-    <text x="982" y="719">the work, by branch</text>
-  </g>
+
+  <text class="status" x="111" y="511">designed</text>
+  <text class="status" x="471" y="511">in progress</text>
+  <text class="status" x="677" y="511">review</text>
+  <text class="status" x="849" y="511">done</text>
 </svg>
