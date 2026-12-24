@@ -1,5 +1,6 @@
 """Run with: python3 -m unittest discover tests"""
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -102,17 +103,74 @@ class Kit(unittest.TestCase):
         self.run_kit("accept", "CLAUDE.md")
         self.assertEqual(self.state("CLAUDE.md"), "edited here")
 
-    def test_session_status(self):
-        def status():
-            return subprocess.run([sys.executable, self.kit / "scripts/session_status.py"], capture_output=True,
-                                  text=True, check=True, env={"CLAUDE_PROJECT_DIR": str(self.root),
-                                                              "PATH": "/usr/bin:/bin"}).stdout
-        self.assertIn("/studio:setup", status())
+    def test_template_removed_from_the_kit(self):
         self.init()
-        self.assertIn("Tiny Boat", status())
-        self.assertNotIn("/studio:update", status())
+        (self.kit / "templates/core/docs/references.md").unlink()
+        self.assertEqual(self.state("docs/references.md"), "removed from kit")
+        self.run_kit("accept", "docs/references.md")
+        self.assertTrue((self.root / "docs/references.md").exists())
+        self.assertNotIn("references.md", self.run_kit("status"))
+
+    def test_file_deleted_on_purpose_stays_deleted(self):
+        self.init()
+        (self.root / "docs/references.md").unlink()
+        self.template("# References", "# Sources", "core/docs/references.md")
+        self.assertEqual(self.state("docs/references.md"), "deleted here")
+        self.run_kit("apply", "docs/references.md")
+        self.assertFalse((self.root / "docs/references.md").exists())
+
+    def test_unknown_name_stops_before_anything_is_written(self):
+        self.init()
+        self.template("# Roadmap", "# Work", "core/docs/roadmap.md")
+        self.run_kit("apply", "docs/roadmap.md", "nope.md", code=1)
+        self.assertEqual(self.state("docs/roadmap.md"), "kit changed")
+
+    def test_interrupted_setup_can_be_finished(self):
+        for stop_at in range(1, 6):
+            with self.subTest(stop_at=stop_at):
+                shutil.rmtree(self.root)
+                self.root.mkdir()
+                code = ("import sys, project\nwrite, left = project.write, [int(sys.argv.pop(1))]\n"
+                        "def limited(*args):\n    left[0] -= 1\n    if left[0] < 0: sys.exit(9)\n    write(*args)\n"
+                        "project.write = limited\nproject.main()")
+                r = subprocess.run([sys.executable, "-c", code, str(stop_at), "--project", self.root, "init", "--name",
+                                    "Tiny Boat", "--pitch", "A boat.", "--pillars", self.tmp / "pillars.md"],
+                                   cwd=self.kit / "scripts", capture_output=True, text=True)
+                self.assertEqual(r.returncode, 9, r.stderr)
+                missing = [line[28:] for line in self.run_kit("status").splitlines() if line.startswith("new in kit")]
+                self.run_kit("apply", *missing)
+                self.assertEqual({line[:28].strip() for line in self.run_kit("status").splitlines()}, {"up to date"})
+
+    def session_status(self, folder=None):
+        return subprocess.run([sys.executable, self.kit / "scripts/session_status.py"], capture_output=True, text=True,
+                              check=True, env={"CLAUDE_PROJECT_DIR": str(folder or self.root),
+                                               "PATH": "/usr/bin:/bin"}).stdout
+
+    def test_session_status(self):
+        self.assertIn("/studio:setup", self.session_status())
+        self.init()
+        self.assertIn("Tiny Boat", self.session_status())
+        self.assertNotIn("/studio:update", self.session_status())
         self.template("Nothing is built yet.", "Empty so far.")
-        self.assertIn("/studio:update", status())
+        self.assertIn("/studio:update", self.session_status())
+
+    def test_project_is_found_from_a_subfolder(self):
+        self.init()
+        inside = self.root / "src/deep"
+        inside.mkdir(parents=True)
+        self.assertIn("Tiny Boat", self.session_status(inside))
+        other = self.root / "other"
+        (other / ".git").mkdir(parents=True)
+        self.assertIn("/studio:setup", self.session_status(other))
+
+    def test_broken_project_file_is_named(self):
+        self.init()
+        (self.root / ".claude/studio/project.json").write_text("<<<<<<< HEAD\n{")
+        self.assertIn("project.json", self.session_status())
+        r = subprocess.run([sys.executable, self.kit / "scripts/project.py", "--project", self.root, "status"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("Traceback", r.stderr)
 
     def test_git_guard(self):
         self.init("--profile", "unity")
@@ -121,15 +179,40 @@ class Kit(unittest.TestCase):
             r = subprocess.run([sys.executable, self.kit / "scripts/guard_git.py"], text=True, capture_output=True,
                                input=json.dumps({"tool_input": {"command": command}}),
                                env={"CLAUDE_PROJECT_DIR": str(self.root)})
+            self.assertNotIn("Traceback", r.stderr, command)
             return r.returncode == 2
 
         for bad in ("git add -A", "git add .", "git add ./", "cd x && git add -u", "git -C x add --all",
-                    "git add Assets/", "git commit -am 'x'", "git commit --all -m x", "echo 'a'\ngit add ."):
+                    "git add Assets/", "git commit -am 'x'", "git commit --all -m x", "echo 'a'\ngit add .",
+                    "(cd x && git add -A)", "echo $(git add -A)", "if true; then git add -A; fi", "X=1 git add -A",
+                    "time git add -A", "git --work-tree . add -A", "git add -fA", "git add -vu", "git add ..",
+                    "git add ./*", "git add :/", "git add -- .", "git add \"$PWD\"", "git add ./Assets",
+                    "git add Assets/*", "git add Assets/Art/..", "git stage -A", "git add -A>/dev/null",
+                    "git \\\n add -A", "git commit -m x .", "git commit -m x -- Assets", "git commit -m x -a",
+                    "git add a.txt # note\ngit add .", "cat <<'EOF' && git add .\ntext\nEOF"):
             self.assertTrue(blocked(bad), bad)
         for good in ("git add docs/roadmap.md", "git add Assets/Boat.cs Assets/Boat.cs.meta", "git status",
                      "git commit -m 'a; git add . is bad'", "git commit --amend", "git commit -mall",
-                     "git commit -uall", "git commit -m \"$(cat <<'EOF'\nit's here\ngit add .\nEOF\n)\"", "ls -A"):
+                     "git commit -uall", "git commit -m \"$(cat <<'EOF'\nit's here\ngit add .\nEOF\n)\"", "ls -A",
+                     "git add -n .", "git add --dry-run -A", "git commit -m -a", "git commit -m .",
+                     "git commit --author 'A <a@b.c>' -m x", "git commit -m x -- docs/roadmap.md docs/design/",
+                     "cat > notes.md <<'EOF'\ngit add .\nit's fine\nEOF", "git add a.md # not git add .",
+                     "git add .gitignore ./docs/a.md", "echo git add .", "grep -r 'git add .' docs", "git log --all",
+                     "git add 'unfinished"):
             self.assertFalse(blocked(good), good)
+
+    def test_every_template_renders_completely(self):
+        self.init("--profile", "unity")
+        for path in self.root.rglob("*.md"):
+            text = path.read_text()
+            self.assertNotRegex(text, r"\{\{[A-Z]+\}\}|<!-- (if \w+|end) -->", path)
+
+    def test_every_named_skill_exists(self):
+        plugins = SOURCE.parent
+        texts = [SOURCE.parent.parent / "README.md", *plugins.rglob("*.md"), *plugins.rglob("*.py")]
+        for path in texts:
+            for plugin, skill in re.findall(r"/(studio(?:-game)?):([a-z-]+)", path.read_text()):
+                self.assertTrue((plugins / plugin / "skills" / skill / "SKILL.md").exists(), f"{path}: {skill}")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import project
 
-root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+root = project.find_root(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
 
 
 def git(*args):
@@ -16,7 +16,11 @@ def git(*args):
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
-config = project.load(root)
+try:
+    config = project.load(root)
+except ValueError as error:
+    print(f"Studio: {error}")
+    sys.exit(0)
 if config is None:
     print("The studio plugin is on, but this project is not set up yet. Run /studio:setup.")
     sys.exit(0)

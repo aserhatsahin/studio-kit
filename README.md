@@ -10,7 +10,8 @@ designer, an artist and others.
 </picture>
 
 Chats can be closed at any point. The roadmap, the decisions and the rules are files in your project, and every new chat
-reads them first. Nothing is merged, pushed or released until you say so.
+reads them first. Nothing is merged, pushed or released until you say so. The one thing the producer commits by itself
+is its own notes: roadmap, decisions and design notes, because the other sessions only see what is committed.
 
 ## What is in it
 
@@ -25,8 +26,8 @@ reads them first. Nothing is merged, pushed or released until you say so.
 | `/studio:qa` | gives a pass or fail with evidence, and fixes nothing |
 | `/studio:update` | brings in newer templates and keeps the project's own edits |
 
-Two hooks come with it. One stops git commands that sweep up every file, such as `git add .`. The other tells each new
-chat where the project stands.
+Two hooks come with it. One stops git commands that sweep up every file, such as `git add .`; it catches slips and is
+not a security boundary. The other tells each new chat where the project stands.
 
 ### `studio-game`, on top of it for games
 
@@ -56,7 +57,7 @@ claude plugin marketplace add aserhatsahin/studio-kit
 claude plugin install studio@studio-kit --scope project
 ```
 
-For a game, also:
+For a game, install this one instead. It brings `studio` along.
 
 ```bash
 claude plugin install studio-game@studio-kit --scope project
@@ -72,7 +73,9 @@ worktrees and only see what is committed.
 **5. Run `/studio:producer`** and say what you want to make.
 
 The producer can start sessions by itself in the Claude desktop app. Elsewhere it gives you the brief to paste into a
-new chat. `/studio-game:vfx-check` also needs ffmpeg.
+new chat. `/studio-game:vfx-check` also needs ffmpeg. The kit is tested on macOS and Linux, not on Windows.
+
+A teammate, or you on another computer, does steps 1 and 2 again in the cloned project.
 
 ## What a project gets
 
@@ -94,7 +97,7 @@ These files belong to the project. Change them as you like.
 
 ## Updates
 
-Skills and hooks come with the plugin. Refresh the kit, then the plugin in your project:
+Skills and hooks come with the plugins. Refresh the kit, then each plugin you use, in your project's folder:
 
 ```bash
 claude plugin marketplace update studio-kit
@@ -103,6 +106,13 @@ claude plugin marketplace update studio-kit
 ```bash
 claude plugin update studio@studio-kit --scope project
 ```
+
+```bash
+claude plugin update studio-game@studio-kit --scope project
+```
+
+To have this done for you, run `/plugin` in Claude Code, open **Marketplaces**, choose `studio-kit` and turn on
+auto-update.
 
 When a template has changed, the next chat in the project says so. `/studio:update` shows the difference and merges it
 in after your yes. If you and the kit changed the same lines, nothing is written until you have settled it.
@@ -135,8 +145,11 @@ python3 -m unittest discover tests
 ```
 
 ```bash
-claude plugin validate .
+for p in . plugins/*; do claude plugin validate $p || break; done
 ```
+
+`validate .` alone does not open the skills. It warns that there is no version; leave it out, because with a fixed
+version nobody gets an update until the number changes. GitHub runs the same checks on every push to `main`.
 
 ## License
 

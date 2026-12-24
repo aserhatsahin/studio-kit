@@ -5,7 +5,8 @@
   project.py status                 what is up to date, changed in the kit, or missing
   project.py diff FILE              what the kit changed in this file since the project took it
   project.py apply FILE...          bring the kit's change in; refuses when it clashes with the project's own edits
-  project.py accept FILE...         "merged by hand" or "not wanted": stop reporting the current kit change
+  project.py accept FILE...         "merged by hand" or "not wanted": stop reporting the current kit change.
+                                    For a file the kit no longer has: it is the project's own from now on
   project.py set [--language L] [--add-profile P] [--name N] [--pitch P] [--pillars FILE]
 
 Run it inside the project, or pass --project DIR first. The project's answers are in .claude/studio/project.json.
@@ -25,12 +26,26 @@ PROFILES = ("game", "unity")  # unity implies game
 CONFIG = ".claude/studio/project.json"
 BASE = ".claude/studio/base"
 IGNORE = ["/work/", ".claude/worktrees/", ".claude/settings.local.json"]
-NEEDS_UPDATE = ("kit changed", "kit changed, edited here", "new in kit")
+NEEDS_UPDATE = ("kit changed", "kit changed, edited here", "new in kit", "removed from kit")
+
+
+def find_root(start):
+    """The set-up project that holds this folder. Stops at the edge of the git repository."""
+    start = Path(start).resolve()
+    for folder in (start, *start.parents):
+        if (folder / CONFIG).exists():
+            return folder
+        if (folder / ".git").exists():
+            break
+    return start
 
 
 def load(root):
     path = root / CONFIG
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    try:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    except ValueError as error:
+        raise ValueError(f"{CONFIG} cannot be read ({error}). Repair it or take it back from git.") from error
 
 
 def save(root, config):
@@ -74,8 +89,8 @@ def read(path):
 
 def state(root, name, new):
     here, base = read(root / name), read(base_path(root, name))
-    if base is None:
-        return "new in kit" if here is None else "own file, not from the kit"
+    if base is None:  # the same text without a base is left over from an interrupted init or apply
+        return "new in kit" if here in (None, new) else "own file, not from the kit"
     if new == base:
         return "deleted here" if here is None else ("up to date" if here == base else "edited here")
     if here is None:
@@ -83,8 +98,18 @@ def state(root, name, new):
     return "kit changed" if here == base else "kit changed, edited here"
 
 
+def removed(root, known):
+    """Files the project took from the kit and still has, but the kit does not have any more."""
+    folder = root / BASE
+    names = [path.relative_to(folder).as_posix()[:-len(".txt")].replace("dot-claude/", ".claude/")
+             for path in sorted(folder.rglob("*.txt"))]
+    return [name for name in names if name not in known and (root / name).exists()]
+
+
 def states(root, config):
-    return [(name, state(root, name, new)) for name, new in templates(config).items()]
+    known = templates(config)
+    return ([(name, state(root, name, new)) for name, new in known.items()]
+            + [(name, "removed from kit") for name in removed(root, known)])
 
 
 def merge(here, base, new):
@@ -102,7 +127,8 @@ def with_unity(profiles):
 
 def cmd_init(root, args):
     if load(root):
-        sys.exit("Already set up. Use status, apply or set.")
+        sys.exit("Already set up. Use status, apply or set. "
+                 "An interrupted setup is finished by applying what is new in kit.")
     config = {
         "profiles": with_unity(args.profile),
         "values": {
@@ -114,6 +140,7 @@ def cmd_init(root, args):
         },
         "broad_paths": ["Assets"] if "unity" in args.profile else [],
     }
+    save(root, config)  # first, so an interrupted setup can be finished with status and apply
     for name, text in templates(config).items():
         if (root / name).exists():
             print(f"kept      {name} (already there; merge by hand, then accept)")
@@ -121,7 +148,6 @@ def cmd_init(root, args):
         write(root / name, text)
         write(base_path(root, name), text)
         print(f"created   {name}")
-    save(root, config)
     ignore = read(root / ".gitignore") or ""
     missing = [line for line in IGNORE if line not in ignore.splitlines()]
     if missing:
@@ -151,8 +177,9 @@ def pick(config, name):
 
 def cmd_apply(root, config, args):
     clashes = 0
-    for name in args.files:
-        new, what = pick(config, name), state(root, name, pick(config, name))
+    wanted = {name: pick(config, name) for name in args.files}  # a wrong name stops here, before anything is written
+    for name, new in wanted.items():
+        what = state(root, name, new)
         if what in ("kit changed", "new in kit"):
             result = new
         elif what == "kit changed, edited here":
@@ -171,8 +198,13 @@ def cmd_apply(root, config, args):
 
 
 def cmd_accept(root, config, args):
-    for name in args.files:
-        write(base_path(root, name), pick(config, name))
+    gone = removed(root, templates(config))
+    wanted = {name: None if name in gone else pick(config, name) for name in args.files}
+    for name, new in wanted.items():
+        if new is None:
+            base_path(root, name).unlink()
+        else:
+            write(base_path(root, name), new)
         print(f"accepted  {name}")
 
 
@@ -212,6 +244,7 @@ def main():
     root = Path(args.project).resolve()
     if args.command == "init":
         return cmd_init(root, args)
+    root = find_root(root)
     config = load(root)
     if config is None:
         sys.exit("This project is not set up. Run init in the project's root folder.")
@@ -219,4 +252,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ValueError as error:
+        sys.exit(str(error))
