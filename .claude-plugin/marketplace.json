@@ -1,0 +1,17 @@
+{
+  "name": "studio-kit",
+  "owner": { "name": "studio-kit" },
+  "description": "A small-studio way of working for Claude Code: a producer chat, role sessions, and state kept in docs and git.",
+  "plugins": [
+    {
+      "name": "studio",
+      "source": "./plugins/studio",
+      "description": "Core: producer, developer, QA, design review, git guard, and project setup and update. For any project."
+    },
+    {
+      "name": "studio-game",
+      "source": "./plugins/studio-game",
+      "description": "Game add-on: game designer, level designer, VFX, artist, sound, effect check and playtest log. Needs studio."
+    }
+  ]
+}
