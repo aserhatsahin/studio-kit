@@ -60,16 +60,20 @@ What a role must know here and cannot find in its skill. Add lines as they come 
 1. **Design.** Anything new the user will notice: `/studio:design-review` first. The user decides.
 2. **Try.** If it is uncertain whether it works or feels right, try the smallest version before building it properly.
 3. **Build.** One package per session, on its own branch.
-4. **Check.** QA verifies with evidence, and the user tries it where it will really be used.
-5. **Record.** A decision goes into `docs/decisions.md` in the same change.
+4. **Check.** QA verifies with evidence, and the user tries it where it will really be used. For a small job done in
+   the producer chat, the tests and the user's own try are enough.
+5. **Record.** The producer writes decisions, QA verdicts and the state of the work into `docs/`. Nobody else edits
+   `docs/roadmap.md` or `docs/decisions.md`.
 
-Done means: it builds, its tests pass, its code follows `.claude/rules/`, it was checked where it will really be used
-or that is stated as missing, and the decision is written down.
+Done means: its done-when checks are answered yes, it builds, its tests pass, its code follows `.claude/rules/`, it was
+checked where it will really be used or that is stated as missing, and the decision is written down.
 
 ## Git
 
 - Stage explicit paths. `git add -A`, `git add .` and `git commit -a` are blocked by a hook.
 - Commit, merge, push and release only when the user asks. Role sessions commit on their own branch only.
+- One exception: the producer commits `docs/roadmap.md`, `docs/decisions.md` and `docs/design/` without asking, only
+  those files. Role sessions see nothing that is not committed.
 - Commit messages: one plain sentence saying what changed for the user of the product.
 <!-- if unity -->
 - Unity `.meta` files are committed together with the file they belong to. Staging `Assets` whole is blocked too.

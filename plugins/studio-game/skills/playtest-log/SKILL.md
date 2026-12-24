@@ -12,5 +12,5 @@ argument-hint: "[build] [testers]"
    ("died 4 times at the first gap"), not fixes. Link any earlier decision they touch.
 3. **Watch for** failures that felt unfair, input that did something other than meant, moments of smiling or stopping,
    and whether they started another run unasked.
-4. **Decide:** propose an order, blockers first. The user decides; only their answers go into the Decisions table and
-   `docs/decisions.md`.
+4. **Decide:** propose an order, blockers first. The user decides; only their answers go into the Decisions table. The
+   producer carries them over to `docs/decisions.md`.

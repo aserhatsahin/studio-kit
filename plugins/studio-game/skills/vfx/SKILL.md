@@ -29,7 +29,7 @@ use. Commit on your own branch. Never push or merge.
 ## Report
 ```
 Item: <id> <title>
-Branch: <refs/heads/...>
+Branch: <refs/heads/...> at <commit>
 Effects: <event: duration, layers, method>
 Review: <verdict, worst point, what was fixed>
 Cost: <particles, draw calls: measured or estimated>   On the device: <which, or not checked>

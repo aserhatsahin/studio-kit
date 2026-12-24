@@ -18,11 +18,13 @@ The game designer owns the rules; you make places out of them.
 - **Order:** sort by measured difficulty, not by guess. Without a measurement write "not measured".
 
 ## Limits
-Don't change rules, scoring or global difficulty numbers; ask the game designer. Don't write game code.
+Don't change rules, scoring or global difficulty numbers; ask the game designer. Don't write game code. Commit on your
+own branch. Never push or merge.
 
 ## Report
 ```
 Item: <id> <title>
+Branch: <refs/heads/...> at <commit>
 Content: <ids and what is new>
 Rhythm: <one line per section>
 Difficulty: <measured values, or "not measured">

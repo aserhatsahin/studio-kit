@@ -19,7 +19,7 @@ description: "Work as this game's sound designer: sound effects, music, ambience
 ## Report
 ```
 Item: <id> <title>
-Branch: <refs/heads/...>
+Branch: <refs/heads/...> at <commit>
 Events: <event: file, length, variants, haptic>
 Licences: <...>   Heard on the device: <which, or not checked>
 ```

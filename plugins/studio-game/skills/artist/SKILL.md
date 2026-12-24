@@ -19,7 +19,7 @@ description: "Work as this game's 2D artist: pictures, backgrounds, palettes, ic
 ## Report
 ```
 Item: <id> <title>
-Branch: <refs/heads/...>
+Branch: <refs/heads/...> at <commit>
 Pieces: <file, size>   Sources and licences: <...>
 Needs: <developer / vfx>
 ```
