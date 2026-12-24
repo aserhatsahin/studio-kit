@@ -20,6 +20,7 @@ the user to close an open point they have set aside.
 | Decisions, open points | `docs/decisions.md` |
 | Links, tools, sources, licences | `docs/references.md` |
 | Design notes | `docs/design/` |
+| Clean code, files and folders | `.claude/rules/code.md` |
 <!-- if game -->
 | Look and feel | `docs/style-guide.md` |
 | Playtests | `docs/playtests/` |
@@ -62,8 +63,8 @@ What a role must know here and cannot find in its skill. Add lines as they come 
 4. **Check.** QA verifies with evidence, and the user tries it where it will really be used.
 5. **Record.** A decision goes into `docs/decisions.md` in the same change.
 
-Done means: it builds, its tests pass, it was checked where it will really be used or that is stated as missing, and
-the decision is written down.
+Done means: it builds, its tests pass, its code follows `.claude/rules/`, it was checked where it will really be used
+or that is stated as missing, and the decision is written down.
 
 ## Git
 

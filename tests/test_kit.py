@@ -52,7 +52,24 @@ class Kit(unittest.TestCase):
         self.assertIn("studio-game", text)
         self.assertNotIn("{{", text)
         self.assertNotIn("<!--", text)
-        self.assertIn("`TinyBoat`", (self.root / ".claude/rules/unity-code.md").read_text())
+        rules = (self.root / ".claude/rules/unity-code.md").read_text()
+        self.assertIn("`TinyBoat`", rules)
+        self.assertIn("`Assets/TinyBoat/`", rules)
+
+    def test_every_project_gets_code_rules(self):
+        self.init()
+        self.assertIn("## Files and folders", (self.root / ".claude/rules/code.md").read_text())
+        self.assertFalse((self.root / ".claude/rules/unity-code.md").exists())
+
+    def test_project_from_before_the_code_rules_can_take_them(self):
+        rules = self.kit / "templates/core/dot-claude/rules/code.md"
+        text = rules.read_text()
+        rules.unlink()
+        self.init()
+        rules.write_text(text)
+        self.assertEqual(self.state(".claude/rules/code.md"), "new in kit")
+        self.run_kit("apply", ".claude/rules/code.md")
+        self.assertEqual((self.root / ".claude/rules/code.md").read_text(), text)
 
     def test_existing_files_are_kept(self):
         (self.root / "CLAUDE.md").write_text("mine\n")

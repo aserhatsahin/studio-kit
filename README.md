@@ -26,7 +26,8 @@ claude plugin marketplace add ~/Projects/studio-kit
    claude plugin install studio-game@studio-kit --scope project
    ```
 2. Open a new chat in that folder and run `/studio:setup`. It asks for the name, the kind of project and the pillars,
-   and writes `CLAUDE.md`, the docs and, for Unity, the rules. Files that already exist are never overwritten.
+   and writes `CLAUDE.md`, the docs, the code rules (clean code, files and folders) and, for Unity, extra rules. Files
+   that already exist are never overwritten.
 3. Commit the new files, including `.claude/settings.json` and `.claude/studio/`. Role sessions work in git worktrees
    and only see what is committed.
 4. Plan and work from `/studio:producer`.

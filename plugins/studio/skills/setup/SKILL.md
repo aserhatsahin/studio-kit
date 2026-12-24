@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Set up a project to work the studio way: CLAUDE.md, roadmap, decision log and, for games, style guide, playtest log and Unity rules. Use when a project has the studio plugin but no .claude/studio/project.json, or when the user wants to start a new project with this pipeline."
+description: "Set up a project to work the studio way: CLAUDE.md, roadmap, decision log, code rules and, for games, style guide, playtest log and Unity rules. Use when a project has the studio plugin but no .claude/studio/project.json, or when the user wants to start a new project with this pipeline."
 argument-hint: "[project name]"
 ---
 
@@ -27,5 +27,7 @@ Kit script: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project.py"`. Run it from th
 5. **Games:** if skills starting with `/studio-game:` are not available, tell the user to install that plugin too:
    `claude plugin install studio-game@studio-kit --scope project`.
 6. **Finish.** Fill in what is already known: the state line and role notes in `CLAUDE.md` (build and test commands).
+   If there is code already, add its main folders to "Where things are" and make the rules match a layout that works;
+   don't move the project's files.
    Don't write decisions the user did not make. List the new files and ask before committing; stage them by name,
    with `.claude/settings.json` and `.claude/studio/`. The next step is `/studio:producer`.
