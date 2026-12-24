@@ -140,6 +140,7 @@ python3 -m unittest discover tests
 claude plugin validate .
 ```
 
-## Credits
+## License
 
-Some roles and checks are adapted from other projects. See [THIRD-PARTY.md](THIRD-PARTY.md).
+[MIT](LICENSE). Some roles and checks are adapted from other MIT projects; their notices are in
+[THIRD-PARTY.md](THIRD-PARTY.md).
